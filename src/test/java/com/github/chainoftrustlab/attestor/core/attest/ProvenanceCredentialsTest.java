@@ -1,0 +1,72 @@
+package com.github.chainoftrustlab.attestor.core.attest;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.github.chainoftrustlab.attestor.core.config.Command;
+import com.github.chainoftrustlab.attestor.core.testing.Examples;
+import com.github.chainoftrustlab.attestor.core.testing.Stub;
+import java.time.Instant;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.BDDAssertions.then;
+
+@DisplayName("UT. ProvenanceCredentialsTest.")
+class ProvenanceCredentialsTest {
+    private Stub stub;
+    private final ProvenanceCredentials target = ProvenanceCredentials.INSTANCE;
+
+    @BeforeEach
+    void setup() {
+        stub = new Stub();
+    }
+
+    @AfterEach
+    void close() {
+        stub.close();
+    }
+
+    @DisplayName("T1. GIVEN the maintainer and the example's run and commit, WHEN sourceCommitted, THEN the example under a new id")
+    @Test
+    void test1() {
+        // given
+        var expected = Examples.sourceCommitted();
+        var maintainer = stub.started(Command.SOURCE_COMMITTED, "maintainer", Examples.MAINTAINER, Examples.REPOSITORY_AGENT).self();
+        var commit = expected.at("/credentialSubject/digest").asText().replaceFirst("^sha1:", "");
+
+        // when
+        var actual = target.sourceCommitted(maintainer, Examples.RUN, commit, issuanceDate(expected));
+
+        // then
+        then(actual.path("id").asText()).startsWith("urn:uuid:").isNotEqualTo(expected.path("id").asText());
+        then(withoutIdAndProof(actual)).isEqualTo(withoutIdAndProof(expected));
+    }
+
+    @DisplayName("T2. GIVEN the gatekeeper and the example's Image published, WHEN imageApproved, THEN the example, linked by the JCS digest")
+    @Test
+    void test2() {
+        // given
+        var expected = Examples.imageApproved();
+        var gatekeeper = stub.started(Command.APPROVE, "gatekeeper", Examples.GATEKEEPER, Examples.REPOSITORY_AGENT).self();
+
+        // when
+        var actual = target.imageApproved(gatekeeper, Examples.RUN, Examples.imagePublished(), issuanceDate(expected));
+
+        // then
+        then(withoutIdAndProof(actual)).isEqualTo(withoutIdAndProof(expected));
+        then(actual.at("/credentialSubject/previousCredential")).isEqualTo(expected.at("/credentialSubject/previousCredential"));
+    }
+
+    private static Instant issuanceDate(JsonNode credential) {
+        return Instant.parse(credential.path("issuanceDate").asText());
+    }
+
+    private static ObjectNode withoutIdAndProof(JsonNode credential) {
+        var copy = (ObjectNode) credential.deepCopy();
+        copy.remove("id");
+        copy.remove("proof");
+        return copy;
+    }
+}
