@@ -19,12 +19,19 @@ repositories, since attestor-core brings acapy-client with it:
 ```kotlin
 repositories {
     mavenCentral()
-    for (name in listOf("attestor-core", "acapy-client")) {
-        maven("https://maven.pkg.github.com/chain-of-trust-lab/$name") {
-            credentials {
-                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
-                password = providers.gradleProperty("gpr.token").orNull ?: System.getenv("GITHUB_TOKEN")
-            }
+    exclusiveContent {
+        forRepositories(
+            *listOf("attestor-core", "acapy-client").map { name ->
+                maven("https://maven.pkg.github.com/chain-of-trust-lab/$name") {
+                    credentials {
+                        username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+                        password = providers.gradleProperty("gpr.token").orNull ?: System.getenv("GITHUB_TOKEN")
+                    }
+                }
+            }.toTypedArray()
+        )
+        filter {
+            includeGroup("com.github.chain-of-trust-lab")
         }
     }
 }
