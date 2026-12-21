@@ -79,6 +79,26 @@ class StartupTest {
         then(actual).hasMessage(Fail.ofNoRepositoryConnection("maintainer").getMessage());
     }
 
+    @DisplayName("T4. GIVEN an agent named after its target app, WHEN run, THEN calls that agent's host and names it so")
+    @Test
+    void test4() {
+        // given
+        publicDid("6StKqB4QruRydr4JA8WQMT");
+        stub.on("maintainer", "GET", CONNECTIONS, Reply.ok("""
+                {"results": [
+                  {"connection_id": "c1", "state": "completed", "their_public_did": "BCtYL1m4BLVLmdMRUnuJyK", "created_at": "2026-12-01T00:00:00Z"}
+                ]}"""));
+
+        // when
+        var actual = target.run(stub.context(Command.SOURCE_COMMITTED, "maintainer.verified"));
+
+        // then
+        then(actual.self().name()).isEqualTo("maintainer.verified");
+        then(stub.call("maintainer", "GET", CONNECTIONS).headers())
+                .containsEntry("host", "maintainer.verified.%s".formatted(stub.domain()))
+                .containsEntry("x-api-key", "key-maintainer.verified");
+    }
+
     private void publicDid(String did) {
         stub.on("maintainer", "GET", "/wallet/did/public", Reply.ok("{\"result\": {\"did\": \"%s\"}}".formatted(did)));
     }

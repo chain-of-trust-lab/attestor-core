@@ -20,6 +20,7 @@ import static org.assertj.core.api.BDDAssertions.then;
 class ConfigTest {
     private static final String COMMIT = "32f62178379ee28d915fbbeaa0e2ed2e8cfc4a91";
     private static final String ORGANIZATION = "did:sov:Q9xmwH7kxuXko5rHnNXA3T";
+    private static final String AGENT_NAME = "an agent name, e.g. maintainer.verified";
     private static final Map<String, String> ENV = Map.of("GH_TOKEN", "gh-secret");
     private static final String MAINTAINER_USAGE = "java -jar maintainer-attestor.jar --agent <name> --agents-domain <domain> "
             + "--repository <owner/repo> --run <run id> --commit <sha>";
@@ -38,9 +39,9 @@ class ConfigTest {
         // then
         then(actual).isEqualTo(new Config(
                 Command.SOURCE_COMMITTED,
-                "maintainer",
-                "agents.example.org",
-                "chain-of-trust-lab/rest-api",
+                "maintainer.verified",
+                "goyes.info",
+                "chain-of-trust-lab/app-verified",
                 "19482736105",
                 COMMIT,
                 "",
@@ -48,7 +49,7 @@ class ConfigTest {
                 new Secret("gh-secret"),
                 GitHubApi.URL
         ));
-        then(actual.repositoryUrl()).isEqualTo("https://github.com/chain-of-trust-lab/rest-api");
+        then(actual.repositoryUrl()).isEqualTo("https://github.com/chain-of-trust-lab/app-verified");
     }
 
     @DisplayName("T2. GIVEN the gatekeeper's options, WHEN read, THEN reads the organization")
@@ -56,9 +57,9 @@ class ConfigTest {
     void test2() {
         // given
         String[] args = {
-                "--agent", "gatekeeper",
-                "--agents-domain", "agents.example.org",
-                "--repository", "chain-of-trust-lab/rest-api",
+                "--agent", "gatekeeper.verified",
+                "--agents-domain", "goyes.info",
+                "--repository", "chain-of-trust-lab/app-verified",
                 "--run", "19482736105",
                 "--organization", ORGANIZATION
         };
@@ -114,22 +115,28 @@ class ConfigTest {
         var badRun = sourceCommitted("--commit", COMMIT);
         badRun[7] = "latest";
         var badRepository = sourceCommitted("--commit", COMMIT);
-        badRepository[5] = "https://github.com/chain-of-trust-lab/rest-api";
+        badRepository[5] = "https://github.com/chain-of-trust-lab/app-verified";
         var maintainer = Command.SOURCE_COMMITTED;
         String[] badOrganization = {
-                "--agent", "gatekeeper",
-                "--agents-domain", "agents.example.org",
-                "--repository", "chain-of-trust-lab/rest-api",
+                "--agent", "gatekeeper.verified",
+                "--agents-domain", "goyes.info",
+                "--repository", "chain-of-trust-lab/app-verified",
                 "--run", "19482736105",
                 "--organization", "Q9xmwH7kxuXko5rHnNXA3T"
         };
 
         return Stream.of(
+                Arguments.of("agent name ending in a dot", maintainer, withAgent("maintainer."),
+                        Fail.ofInvalidOption("--agent", "maintainer.", AGENT_NAME)),
+                Arguments.of("agent name with an empty label", maintainer, withAgent("maintainer..verified"),
+                        Fail.ofInvalidOption("--agent", "maintainer..verified", AGENT_NAME)),
+                Arguments.of("agent name in upper case", maintainer, withAgent("Maintainer.Verified"),
+                        Fail.ofInvalidOption("--agent", "Maintainer.Verified", AGENT_NAME)),
                 Arguments.of("short commit", maintainer, sourceCommitted("--commit", "32f6217"),
                         Fail.ofInvalidOption("--commit", "32f6217", "a full commit sha")),
                 Arguments.of("run not a number", maintainer, badRun, Fail.ofInvalidOption("--run", "latest", "a workflow run id")),
                 Arguments.of("repository as a URL", maintainer, badRepository, Fail.ofInvalidOption("--repository", badRepository[5],
-                        "owner/repo, e.g. chain-of-trust-lab/rest-api")),
+                        "owner/repo, e.g. chain-of-trust-lab/app-verified")),
                 Arguments.of("bare organization DID", Command.APPROVE, badOrganization,
                         Fail.ofInvalidOption("--organization", "Q9xmwH7kxuXko5rHnNXA3T", "a did:sov DID"))
         );
@@ -174,14 +181,40 @@ class ConfigTest {
         then(actual)
                 .doesNotContain("key-secret")
                 .doesNotContain("gh-secret")
-                .contains("SOURCE_COMMITTED", "maintainer", COMMIT);
+                .contains("SOURCE_COMMITTED", "maintainer.verified", COMMIT);
+    }
+
+    @DisplayName("T8. GIVEN an agent name, WHEN read, THEN keeps it as given")
+    @ParameterizedTest(name = "{displayName}. {index}. {0}")
+    @MethodSource
+    void test8(String name, String agent) {
+        // when
+        var actual = Config.read(Command.SOURCE_COMMITTED, withAgent(agent), stdin("key"), ENV);
+
+        // then
+        then(actual.agent()).isEqualTo(agent);
+    }
+
+    private static Stream<Arguments> test8() {
+        return Stream.of(
+                Arguments.of("a shared agent", "organization"),
+                Arguments.of("the Maintainer of app-verified", "maintainer.verified"),
+                Arguments.of("the Maintainer of app-peer", "maintainer.peer"),
+                Arguments.of("a label with a digit and a hyphen", "gatekeeper.app-2")
+        );
+    }
+
+    private static String[] withAgent(String agent) {
+        var args = sourceCommitted("--commit", COMMIT);
+        args[1] = agent;
+        return args;
     }
 
     private static String[] sourceCommitted(String... more) {
         var common = Stream.of(
-                "--agent", "maintainer",
-                "--agents-domain", "agents.example.org",
-                "--repository", "chain-of-trust-lab/rest-api",
+                "--agent", "maintainer.verified",
+                "--agents-domain", "goyes.info",
+                "--repository", "chain-of-trust-lab/app-verified",
                 "--run", "19482736105"
         );
         return Stream

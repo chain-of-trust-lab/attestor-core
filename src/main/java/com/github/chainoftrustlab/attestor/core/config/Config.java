@@ -35,9 +35,9 @@ public record Config(
 
     private static final List<String> COMMON = List.of(AGENT, AGENTS_DOMAIN, REPOSITORY, RUN);
     private static final Map<String, Rule> RULES = Map.of(
-            AGENT, new Rule("[a-z][a-z0-9-]*", "<name>", "an agent name, e.g. maintainer"),
-            AGENTS_DOMAIN, new Rule("[A-Za-z0-9.-]+(:[0-9]+)?", "<domain>", "a domain, e.g. agents.example.org"),
-            REPOSITORY, new Rule("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", "<owner/repo>", "owner/repo, e.g. chain-of-trust-lab/rest-api"),
+            AGENT, new Rule("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*", "<name>", "an agent name, e.g. maintainer.verified"),
+            AGENTS_DOMAIN, new Rule("[A-Za-z0-9.-]+(:[0-9]+)?", "<domain>", "a domain, e.g. goyes.info"),
+            REPOSITORY, new Rule("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", "<owner/repo>", "owner/repo, e.g. chain-of-trust-lab/app-verified"),
             RUN, new Rule("[0-9]+", "<run id>", "a workflow run id"),
             COMMIT, new Rule("[0-9a-f]{40}", "<sha>", "a full commit sha"),
             ORGANIZATION, new Rule("did:sov:[1-9A-HJ-NP-Za-km-z]{21,22}", "<did:sov:...>", "a did:sov DID")

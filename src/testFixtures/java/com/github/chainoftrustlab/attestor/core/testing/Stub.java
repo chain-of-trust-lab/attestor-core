@@ -15,8 +15,8 @@ import com.github.chainoftrustlab.attestor.core.config.Secret;
 import java.util.List;
 import java.util.function.Function;
 
-/// The agents and GitHub of one run on a {@link StubAcaPy}, on virtual time. Each host is the first label of its name,
-/// so GitHub is {@value #GITHUB} next to the agents.
+/// The agents and GitHub of one run on a {@link StubAcaPy}, on virtual time. Each host is the first label of its name, so
+/// the agent maintainer.verified is scripted as maintainer, and GitHub is {@value #GITHUB} next to the agents.
 public final class Stub implements AutoCloseable {
     public static final String GITHUB = "github";
     public static final String REPOSITORY = "chain-of-trust-lab/rest-api";
