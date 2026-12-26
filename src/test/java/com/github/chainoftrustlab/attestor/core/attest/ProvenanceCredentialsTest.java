@@ -49,7 +49,7 @@ class ProvenanceCredentialsTest {
     void test2() {
         // given
         var expected = Examples.deploymentAuthorized();
-        var gatekeeper = stub.started(Command.APPROVE, "gatekeeper", Examples.GATEKEEPER, Examples.REPOSITORY_AGENT).self();
+        var gatekeeper = stub.started(Command.DEPLOYMENT_AUTHORIZED, "gatekeeper", Examples.GATEKEEPER, Examples.REPOSITORY_AGENT).self();
 
         // when
         var actual = target.deploymentAuthorized(gatekeeper, Examples.RUN, Examples.imagePublished(), issuanceDate(expected));

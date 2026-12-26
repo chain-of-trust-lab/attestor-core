@@ -5,7 +5,7 @@ import com.github.chainoftrustlab.attestor.core.domain.Role;
 /// What one attestor issues: its jar, the role its actor needs, and the option it takes besides the common ones.
 public enum Command {
     SOURCE_COMMITTED("maintainer-attestor", Role.AUTHORIZED_MAINTAINER, Config.COMMIT),
-    APPROVE("gatekeeper-attestor", Role.GATEKEEPER, Config.ORGANIZATION);
+    DEPLOYMENT_AUTHORIZED("gatekeeper-attestor", Role.GATEKEEPER, Config.ORGANIZATION);
 
     private final String jar;
     private final Role role;

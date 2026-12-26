@@ -65,10 +65,10 @@ class ConfigTest {
         };
 
         // when
-        var actual = Config.read(Command.APPROVE, args, stdin("key-secret"), ENV);
+        var actual = Config.read(Command.DEPLOYMENT_AUTHORIZED, args, stdin("key-secret"), ENV);
 
         // then
-        then(actual.command()).isEqualTo(Command.APPROVE);
+        then(actual.command()).isEqualTo(Command.DEPLOYMENT_AUTHORIZED);
         then(actual.organization()).isEqualTo(ORGANIZATION);
         then(actual.commit()).isEmpty();
     }
@@ -96,7 +96,7 @@ class ConfigTest {
                 Arguments.of("an option of the other attestor", maintainer, sourceCommitted("--commit", COMMIT, "--organization", ORGANIZATION),
                         MAINTAINER_USAGE),
                 Arguments.of("an option without a value", maintainer, sourceCommitted("--commit"), MAINTAINER_USAGE),
-                Arguments.of("the gatekeeper without --organization", Command.APPROVE, sourceCommitted(), GATEKEEPER_USAGE)
+                Arguments.of("the gatekeeper without --organization", Command.DEPLOYMENT_AUTHORIZED, sourceCommitted(), GATEKEEPER_USAGE)
         );
     }
 
@@ -137,7 +137,7 @@ class ConfigTest {
                 Arguments.of("run not a number", maintainer, badRun, Fail.ofInvalidOption("--run", "latest", "a workflow run id")),
                 Arguments.of("repository as a URL", maintainer, badRepository, Fail.ofInvalidOption("--repository", badRepository[5],
                         "owner/repo, e.g. chain-of-trust-lab/app-verified")),
-                Arguments.of("bare organization DID", Command.APPROVE, badOrganization,
+                Arguments.of("bare organization DID", Command.DEPLOYMENT_AUTHORIZED, badOrganization,
                         Fail.ofInvalidOption("--organization", "Q9xmwH7kxuXko5rHnNXA3T", "a did:sov DID"))
         );
     }

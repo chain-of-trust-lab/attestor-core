@@ -48,7 +48,7 @@ public final class Stub implements AutoCloseable {
                 REPOSITORY,
                 RUN,
                 command == Command.SOURCE_COMMITTED ? COMMIT : "",
-                command == Command.APPROVE ? ORGANIZATION : "",
+                command == Command.DEPLOYMENT_AUTHORIZED ? ORGANIZATION : "",
                 new Secret("key-%s".formatted(agent)),
                 new Secret("gh-token"),
                 acapy.baseUrl(GITHUB)

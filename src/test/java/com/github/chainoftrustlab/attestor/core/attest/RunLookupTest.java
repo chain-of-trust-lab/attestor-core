@@ -76,7 +76,7 @@ class RunLookupTest {
         run(Stub.COMMIT, "completed", "failure", ".github/workflows/pipeline.yml");
 
         // when
-        var actual = catchThrowableOfType(Fail.class, () -> target.run(started(Command.APPROVE)));
+        var actual = catchThrowableOfType(Fail.class, () -> target.run(started(Command.DEPLOYMENT_AUTHORIZED)));
 
         // then
         then(actual).hasMessage(Fail.ofRunFinished(RUN_URL, "failure").getMessage());
@@ -90,7 +90,7 @@ class RunLookupTest {
         stub.on(Stub.GITHUB, "GET", WORKFLOW_PATH, Reply.bytes(WORKFLOW));
 
         // when
-        var actual = target.run(started(Command.APPROVE));
+        var actual = target.run(started(Command.DEPLOYMENT_AUTHORIZED));
 
         // then
         then(actual.run().location()).isEqualTo("%s/attempts/2".formatted(RUN_URL));
@@ -104,7 +104,7 @@ class RunLookupTest {
     }
 
     private Progress.Started started(Command command) {
-        var agent = command == Command.APPROVE ? "gatekeeper" : "maintainer";
+        var agent = command == Command.DEPLOYMENT_AUTHORIZED ? "gatekeeper" : "maintainer";
         return stub.started(command, agent, Did.of("Self111111111111111111"), Did.of("BCtYL1m4BLVLmdMRUnuJyK"));
     }
 }
