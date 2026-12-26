@@ -34,7 +34,7 @@ class ProvenanceCredentialsTest {
         // given
         var expected = Examples.sourceCommitted();
         var maintainer = stub.started(Command.SOURCE_COMMITTED, "maintainer", Examples.MAINTAINER, Examples.REPOSITORY_AGENT).self();
-        var commit = expected.at("/credentialSubject/digest").asText().replaceFirst("^sha1:", "");
+        var commit = expected.at("/credentialSubject/artifact/digest").asText().replaceFirst("^sha1:", "");
 
         // when
         var actual = target.sourceCommitted(maintainer, Examples.RUN, commit, issuanceDate(expected));
@@ -44,15 +44,15 @@ class ProvenanceCredentialsTest {
         then(withoutIdAndProof(actual)).isEqualTo(withoutIdAndProof(expected));
     }
 
-    @DisplayName("T2. GIVEN the gatekeeper and the example's Image published, WHEN imageApproved, THEN the example, linked by the JCS digest")
+    @DisplayName("T2. GIVEN the gatekeeper and the example's Image published, WHEN deploymentAuthorized, THEN the example, linked by the JCS digest")
     @Test
     void test2() {
         // given
-        var expected = Examples.imageApproved();
+        var expected = Examples.deploymentAuthorized();
         var gatekeeper = stub.started(Command.APPROVE, "gatekeeper", Examples.GATEKEEPER, Examples.REPOSITORY_AGENT).self();
 
         // when
-        var actual = target.imageApproved(gatekeeper, Examples.RUN, Examples.imagePublished(), issuanceDate(expected));
+        var actual = target.deploymentAuthorized(gatekeeper, Examples.RUN, Examples.imagePublished(), issuanceDate(expected));
 
         // then
         then(withoutIdAndProof(actual)).isEqualTo(withoutIdAndProof(expected));

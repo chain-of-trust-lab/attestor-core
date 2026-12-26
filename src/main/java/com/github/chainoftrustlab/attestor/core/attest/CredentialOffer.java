@@ -20,7 +20,7 @@ public enum CredentialOffer {
                 "connection_id", started.custodian().connectionId(),
                 "auto_issue", true,
                 "auto_remove", false,
-                "comment", "%s of %s".formatted(type.term(), run.id()),
+                "comment", "%s of %s".formatted(type.term(), run.location()),
                 "filter", obj("ld_proof", obj(
                         "credential", credential,
                         "options", obj("proofType", Vocabulary.PROOF_TYPE)

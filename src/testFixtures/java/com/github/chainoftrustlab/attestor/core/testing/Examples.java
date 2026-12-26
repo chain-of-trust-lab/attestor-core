@@ -37,8 +37,8 @@ public final class Examples {
         return Data.json("examples/image-published.json");
     }
 
-    public static ObjectNode imageApproved() {
-        return Data.json("examples/image-approved.json");
+    public static ObjectNode deploymentAuthorized() {
+        return Data.json("examples/deployment-authorized.json");
     }
 
     public static ObjectNode custodianRole() {

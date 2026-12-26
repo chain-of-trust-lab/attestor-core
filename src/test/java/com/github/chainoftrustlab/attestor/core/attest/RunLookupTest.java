@@ -30,7 +30,7 @@ class RunLookupTest {
         stub.close();
     }
 
-    @DisplayName("T1. GIVEN a running attempt of the commit, WHEN run, THEN builds the pipelineRun from it and its workflow file at that commit")
+    @DisplayName("T1. GIVEN a running attempt of the commit, WHEN run, THEN builds the pipeline run from it and its workflow file at that commit")
     @Test
     void test1() {
         // given
@@ -93,7 +93,7 @@ class RunLookupTest {
         var actual = target.run(started(Command.APPROVE));
 
         // then
-        then(actual.run().id()).isEqualTo("%s/attempts/2".formatted(RUN_URL));
+        then(actual.run().location()).isEqualTo("%s/attempts/2".formatted(RUN_URL));
         then(stub.call(Stub.GITHUB, "GET", WORKFLOW_PATH).query()).containsEntry("ref", "1111111111111111111111111111111111111111");
     }
 

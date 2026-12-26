@@ -13,18 +13,18 @@ import static org.assertj.core.api.BDDAssertions.then;
 
 @DisplayName("UT. JcsTest.")
 class JcsTest {
-    @DisplayName("T1. GIVEN the published Image published example, WHEN digest, THEN it is the link the Image approved example names")
+    @DisplayName("T1. GIVEN the published Image published example, WHEN digest, THEN it is the link the Deployment authorized example names")
     @Test
     void test1() {
         // given
         var published = Data.json("support/JcsTest/image-published.json");
-        var approved = Data.json("support/JcsTest/image-approved.json");
+        var authorized = Data.json("support/JcsTest/deployment-authorized.json");
 
         // when
         var actual = Jcs.digest(published);
 
         // then
-        then(actual).isEqualTo(approved.at("/credentialSubject/previousCredential/credentialDigest").asText());
+        then(actual).isEqualTo(authorized.at("/credentialSubject/previousCredential/credentialDigest").asText());
     }
 
     @DisplayName("T2. WHEN canonical")

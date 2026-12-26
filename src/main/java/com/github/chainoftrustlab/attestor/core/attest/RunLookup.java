@@ -27,7 +27,7 @@ public enum RunLookup {
                 config.runId(),
                 String.valueOf(run.runAttempt())
         );
-        System.out.printf("run %s builds %s with %s (%s)%n", pipelineRun.id(), run.headSha(), run.workflow(), pipelineRun.workflowDigest());
+        System.out.printf("run %s builds %s with %s (%s)%n", pipelineRun.location(), run.headSha(), run.workflow(), pipelineRun.workflowDigest());
 
         return new Progress.RunFound(started, pipelineRun);
     }

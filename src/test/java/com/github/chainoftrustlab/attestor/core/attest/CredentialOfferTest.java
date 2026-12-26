@@ -51,7 +51,7 @@ class CredentialOfferTest {
         then(actual.credential()).isEqualTo(signed);
         then(stub.time().elapsed()).isEqualTo(Duration.ofSeconds(9));
         var offer = Data.parse(stub.call("maintainer", "POST", "/issue-credential-2.0/send-offer").body());
-        then(offer.path("comment").asText()).isEqualTo("SourceCommittedCredential of %s".formatted(Examples.RUN.id()));
+        then(offer.path("comment").asText()).isEqualTo("SourceCommitted of %s".formatted(Examples.RUN.location()));
     }
 
     @DisplayName("T2. GIVEN repository-controller refuses the credential, WHEN run, THEN fails with its reason")

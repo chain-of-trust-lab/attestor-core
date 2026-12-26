@@ -21,35 +21,39 @@ public enum ProvenanceCredentials {
     /// the run's first credential: the maintainer names the commit the run builds
     public ObjectNode sourceCommitted(Actor issuer, PipelineRun run, String commit, Instant now) {
         var type = CredentialType.SOURCE_COMMITTED;
-        var subject = obj(
+        var artifact = obj(
                 "id", "urn:git:sha1:%s".formatted(commit),
                 "type", "SourceRevision",
-                "name", run.repository(),
                 "digest", "sha1:%s".formatted(commit),
-                "step", type.step(),
-                "pipelineRun", run.json()
+                "registry", run.repository(),
+                "location", "%s/commit/%s".formatted(run.repository(), commit)
+        );
+        var subject = obj(
+                "issuerRoleCredential", type.issuerRole(),
+                "name", type.label(),
+                "artifact", artifact,
+                "pipeline", run.json(type)
         );
 
         return credential(type, issuer, subject, now);
     }
 
-    /// the release approval of the image that Image published names, linked to that credential
-    public ObjectNode imageApproved(Actor issuer, PipelineRun run, JsonNode imagePublished, Instant now) {
-        var type = CredentialType.IMAGE_APPROVED;
-        var artifact = imagePublished.path("credentialSubject");
+    /// the authorization to deploy the image that Image published names, linked to that credential
+    public ObjectNode deploymentAuthorized(Actor issuer, PipelineRun run, JsonNode imagePublished, Instant now) {
+        var type = CredentialType.DEPLOYMENT_AUTHORIZED;
+        var published = imagePublished.at("/credentialSubject/artifact");
+        var artifact = (ObjectNode) published.deepCopy();
+        artifact.put("decision", "Approved");
+        artifact.put("environment", "Production");
         var subject = obj(
-                "id", artifact.path("id"),
-                "type", artifact.path("type"),
-                "name", artifact.path("name"),
-                "digest", artifact.path("digest"),
-                "step", type.step(),
-                "decision", "Approved",
-                "environment", "Production",
+                "issuerRoleCredential", type.issuerRole(),
+                "name", type.label(),
+                "artifact", artifact,
+                "pipeline", run.json(type),
                 "previousCredential", obj(
                         "id", imagePublished.path("id"),
                         "credentialDigest", Jcs.digest(imagePublished)
-                ),
-                "pipelineRun", run.json()
+                )
         );
 
         return credential(type, issuer, subject, now);
