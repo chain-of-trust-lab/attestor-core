@@ -20,14 +20,30 @@ public enum ProvenanceCredentials {
 
     /// the run's first credential: the maintainer names the commit the run builds
     public ObjectNode sourceCommitted(Actor issuer, PipelineRun run, String commit, Instant now) {
-        var type = CredentialType.SOURCE_COMMITTED;
-        var artifact = obj(
+        var artifact = sourceRevision(run, commit);
+
+        return source(CredentialType.SOURCE_COMMITTED, issuer, run, artifact, now);
+    }
+
+    /// the run's only credential: the maintainer refuses the commit the run builds
+    public ObjectNode sourceRejected(Actor issuer, PipelineRun run, String commit, String reason, Instant now) {
+        var artifact = sourceRevision(run, commit);
+        artifact.put("reason", reason);
+
+        return source(CredentialType.SOURCE_REJECTED, issuer, run, artifact, now);
+    }
+
+    private static ObjectNode sourceRevision(PipelineRun run, String commit) {
+        return obj(
                 "id", "urn:git:sha1:%s".formatted(commit),
                 "type", "SourceRevision",
                 "digest", "sha1:%s".formatted(commit),
                 "registry", run.repository(),
                 "location", "%s/commit/%s".formatted(run.repository(), commit)
         );
+    }
+
+    private static ObjectNode source(CredentialType type, Actor issuer, PipelineRun run, ObjectNode artifact, Instant now) {
         var subject = obj(
                 "issuerRoleCredential", type.issuerRole(),
                 "name", type.label(),

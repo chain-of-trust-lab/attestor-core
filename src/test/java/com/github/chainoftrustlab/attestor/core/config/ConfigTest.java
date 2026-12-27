@@ -23,7 +23,7 @@ class ConfigTest {
     private static final String AGENT_NAME = "an agent name, e.g. maintainer.verified";
     private static final Map<String, String> ENV = Map.of("GH_TOKEN", "gh-secret");
     private static final String MAINTAINER_USAGE = "java -jar maintainer-attestor.jar --agent <name> --agents-domain <domain> "
-            + "--repository <owner/repo> --run <run id> --commit <sha>";
+            + "--repository <owner/repo> --run <run id> --commit <sha> [--reject <reason>]";
     private static final String GATEKEEPER_USAGE = "java -jar gatekeeper-attestor.jar --agent <name> --agents-domain <domain> "
             + "--repository <owner/repo> --run <run id> --organization <did:sov:...>";
 
@@ -44,6 +44,7 @@ class ConfigTest {
                 "chain-of-trust-lab/app-verified",
                 "19482736105",
                 COMMIT,
+                "",
                 "",
                 new Secret("key-secret"),
                 new Secret("gh-secret"),
@@ -134,6 +135,8 @@ class ConfigTest {
                         Fail.ofInvalidOption("--agent", "Maintainer.Verified", AGENT_NAME)),
                 Arguments.of("short commit", maintainer, sourceCommitted("--commit", "32f6217"),
                         Fail.ofInvalidOption("--commit", "32f6217", "a full commit sha")),
+                Arguments.of("a blank reason", maintainer, sourceCommitted("--commit", COMMIT, "--reject", " "),
+                        Fail.ofInvalidOption("--reject", " ", "the reason for the rejection")),
                 Arguments.of("run not a number", maintainer, badRun, Fail.ofInvalidOption("--run", "latest", "a workflow run id")),
                 Arguments.of("repository as a URL", maintainer, badRepository, Fail.ofInvalidOption("--repository", badRepository[5],
                         "owner/repo, e.g. chain-of-trust-lab/app-verified")),
@@ -202,6 +205,19 @@ class ConfigTest {
                 Arguments.of("the Maintainer of app-peer", "maintainer.peer"),
                 Arguments.of("a label with a digit and a hyphen", "gatekeeper.app-2")
         );
+    }
+
+    @DisplayName("T9. GIVEN --reject, WHEN read, THEN reads the reason")
+    @Test
+    void test9() {
+        // given
+        var args = sourceCommitted("--commit", COMMIT, "--reject", "not my commit");
+
+        // when
+        var actual = Config.read(Command.SOURCE_COMMITTED, args, stdin("key"), ENV);
+
+        // then
+        then(actual.reason()).isEqualTo("not my commit");
     }
 
     private static String[] withAgent(String agent) {

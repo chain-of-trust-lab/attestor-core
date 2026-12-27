@@ -7,6 +7,8 @@ import static com.github.chainoftrustlab.acapy.support.Json.obj;
 public enum CredentialType {
     SOURCE_COMMITTED("SourceCommitted", "Source committed", "attest_commit_maintainer", "Attest commit by maintainer",
             "Human", Role.AUTHORIZED_MAINTAINER, "Authorized Maintainer"),
+    SOURCE_REJECTED("SourceRejected", "Source rejected", "attest_commit_maintainer", "Attest commit by maintainer",
+            "Human", Role.AUTHORIZED_MAINTAINER, "Authorized Maintainer"),
     IMAGE_PUBLISHED("ImagePublished", "Image published", "publish_image", "Publish image",
             "Service", Role.PUBLISHER, "Publisher"),
     DEPLOYMENT_AUTHORIZED("DeploymentAuthorized", "Deployment authorized", "authorize_deployment_gatekeeper", "Authorize deployment by gatekeeper",

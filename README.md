@@ -2,7 +2,8 @@
 
 attestor-core is the Java library that the two attestors of the master thesis "Enhancing Software Supply Chain Security
 Through Verifiable Identity Chains and Impersonation Prevention" at TU Berlin share.
-[maintainer-attestor](https://github.com/chain-of-trust-lab/maintainer-attestor) issues Source committed and
+[maintainer-attestor](https://github.com/chain-of-trust-lab/maintainer-attestor) issues Source committed or Source
+rejected, and
 [gatekeeper-attestor](https://github.com/chain-of-trust-lab/gatekeeper-attestor) issues Deployment authorized. In the
 evaluation, they are the humans of the Delivery Pipeline: each attestor holds the agent of one person.
 

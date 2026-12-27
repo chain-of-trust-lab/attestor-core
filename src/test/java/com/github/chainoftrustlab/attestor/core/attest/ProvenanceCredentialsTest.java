@@ -1,6 +1,7 @@
 package com.github.chainoftrustlab.attestor.core.attest;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.chainoftrustlab.attestor.core.config.Command;
 import com.github.chainoftrustlab.attestor.core.testing.Examples;
@@ -57,6 +58,25 @@ class ProvenanceCredentialsTest {
         // then
         then(withoutIdAndProof(actual)).isEqualTo(withoutIdAndProof(expected));
         then(actual.at("/credentialSubject/previousCredential")).isEqualTo(expected.at("/credentialSubject/previousCredential"));
+    }
+
+    @DisplayName("T3. GIVEN a reason, WHEN sourceRejected, THEN the example's Source committed as a rejection with the reason")
+    @Test
+    void test3() {
+        // given
+        var expected = withoutIdAndProof(Examples.sourceCommitted());
+        ((ArrayNode) expected.path("type")).set(2, "SourceRejected");
+        var subject = (ObjectNode) expected.path("credentialSubject");
+        subject.put("name", "Source rejected");
+        ((ObjectNode) subject.path("artifact")).put("reason", "not my commit");
+        var maintainer = stub.started(Command.SOURCE_COMMITTED, "maintainer", Examples.MAINTAINER, Examples.REPOSITORY_AGENT).self();
+        var commit = expected.at("/credentialSubject/artifact/digest").asText().replaceFirst("^sha1:", "");
+
+        // when
+        var actual = target.sourceRejected(maintainer, Examples.RUN, commit, "not my commit", issuanceDate(Examples.sourceCommitted()));
+
+        // then
+        then(withoutIdAndProof(actual)).isEqualTo(expected);
     }
 
     private static Instant issuanceDate(JsonNode credential) {

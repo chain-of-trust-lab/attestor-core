@@ -21,6 +21,7 @@ public record Config(
         String runId,
         String commit,
         String organization,
+        String reason,
         Secret adminKey,
         Secret githubToken,
         String githubApi
@@ -31,6 +32,7 @@ public record Config(
     public static final String RUN = "--run";
     public static final String COMMIT = "--commit";
     public static final String ORGANIZATION = "--organization";
+    public static final String REJECT = "--reject";
     public static final String GITHUB_TOKEN = "GH_TOKEN";
 
     private static final List<String> COMMON = List.of(AGENT, AGENTS_DOMAIN, REPOSITORY, RUN);
@@ -40,7 +42,8 @@ public record Config(
             REPOSITORY, new Rule("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", "<owner/repo>", "owner/repo, e.g. chain-of-trust-lab/app-verified"),
             RUN, new Rule("[0-9]+", "<run id>", "a workflow run id"),
             COMMIT, new Rule("[0-9a-f]{40}", "<sha>", "a full commit sha"),
-            ORGANIZATION, new Rule("did:sov:[1-9A-HJ-NP-Za-km-z]{21,22}", "<did:sov:...>", "a did:sov DID")
+            ORGANIZATION, new Rule("did:sov:[1-9A-HJ-NP-Za-km-z]{21,22}", "<did:sov:...>", "a did:sov DID"),
+            REJECT, new Rule("(?s).*\\S.*", "<reason>", "the reason for the rejection")
     );
 
     private record Rule(String pattern, String placeholder, String description) {
@@ -50,17 +53,21 @@ public record Config(
     }
 
     public static Config read(Command command, String[] args, InputStream stdin, Map<String, String> env) {
-        var allowed = Stream
+        var required = Stream
                 .concat(COMMON.stream(), Stream.of(command.option()))
                 .toList();
-        var usage = usage(command, allowed);
+        var allowed = Stream
+                .concat(required.stream(), Stream.of(command.optional()))
+                .filter(option -> !option.isEmpty())
+                .toList();
+        var usage = usage(command, required);
         var options = new HashMap<String, String>();
         for (int i = 0; i < args.length; i += 2) {
             if (i + 1 >= args.length || !allowed.contains(args[i])) throw Fail.ofUsage(usage);
             options.put(args[i], args[i + 1]);
         }
 
-        if (options.size() != allowed.size()) throw Fail.ofUsage(usage);
+        if (!options.keySet().containsAll(required)) throw Fail.ofUsage(usage);
 
         options.forEach((option, value) -> RULES.get(option).check(option, value));
 
@@ -75,6 +82,7 @@ public record Config(
                 options.get(RUN),
                 options.getOrDefault(COMMIT, ""),
                 options.getOrDefault(ORGANIZATION, ""),
+                options.getOrDefault(REJECT, ""),
                 adminKey(stdin, usage),
                 new Secret(token),
                 GitHubApi.URL
@@ -87,7 +95,9 @@ public record Config(
                 .map(option -> "%s %s".formatted(option, RULES.get(option).placeholder()))
                 .collect(Collectors.joining(" "));
 
-        return "java -jar %s.jar %s".formatted(command.jar(), arguments);
+        var optional = command.optional().isEmpty() ? "" : " [%s %s]".formatted(command.optional(), RULES.get(command.optional()).placeholder());
+
+        return "java -jar %s.jar %s%s".formatted(command.jar(), arguments, optional);
     }
 
     private static Secret adminKey(InputStream stdin, String usage) {
